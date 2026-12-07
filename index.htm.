@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>BTF Infoscreen</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:white;
+}
+
+h1{
+    color:#d60000;
+}
+</style>
+</head>
+
+<body>
+
+<h1>BTF REWE Infoscreen</h1>
+
+<h2>Erfolgreich veröffentlicht!</h2>
+
+<p>Datum und Uhrzeit:</p>
+
+<div id="clock"></div>
+
+<script>
+
+function updateClock(){
+
+let now = new Date();
+
+document.getElementById("clock").innerHTML =
+now.toLocaleString("de-AT");
+
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+</script>
+
+</body>
+</html>
