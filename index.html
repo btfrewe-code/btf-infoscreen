@@ -1,46 +1,59 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>BTF Infoscreen</title>
-<style>
-body{
-    font-family: Arial, sans-serif;
-    text-align:center;
-    background:white;
-}
+BTF Infoscreen HTML-Code 
 
-h1{
-    color:#d60000;
-}
-</style>
-</head>
-
-<body>
-
-<h1>BTF REWE Infoscreen</h1>
-
-<h2>Erfolgreich veröffentlicht!</h2>
-
-<p>Datum und Uhrzeit:</p>
-
-<div id="clock"></div>
-
-<script>
-
-function updateClock(){
-
-let now = new Date();
-
-document.getElementById("clock").innerHTML =
-now.toLocaleString("de-AT");
-
-}
-
-setInterval(updateClock,1000);
-updateClock();
-
-</script>
-
-</body>
-</html>
+<!DOCTYPE html> 
+<html> 
+<head> 
+<meta charset="UTF-8"> 
+<title>BTF REWE Infoscreen</title> 
+ 
+<style> 
+ 
+body{ 
+    font-family: Arial, sans-serif; 
+    text-align:center; 
+    background:white; 
+    margin:20px; 
+} 
+ 
+h1{ 
+    color:#d60000; 
+} 
+ 
+#clock{ 
+    font-size:28px; 
+    margin-bottom:20px; 
+} 
+ 
+iframe{ 
+    width:100%; 
+    height:800px; 
+    border:none; 
+} 
+ 
+</style> 
+ 
+</head> 
+ 
+<body> 
+ 
+<h1>BTF REWE Infoscreen</h1> 
+ 
+<h2>Erfolgreich veröffentlicht!</h2> 
+ 
+<p>Datum und Uhrzeit:</p> 
+ 
+<div id="clock"></div> 
+ 
+<iframe src="https://calendar.google.com/calendar/embed?src=btf.rewe%40gmail.com&ctz=Europe%2FVienna&mode=AGENDA&showTitle=0&showNav=0&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0"></iframe> 
+ 
+<script> 
+function updateClock() { 
+    let now = new Date(); 
+    document.getElementById("clock").innerHTML = now.toLocaleString("de-AT"); 
+} 
+setInterval(updateClock,1000); 
+updateClock(); 
+</script> 
+ 
+</body> 
+</html> 
