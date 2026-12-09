@@ -10,48 +10,48 @@
 
 body{
     margin:0;
-    padding:20px;
-    background:#000;
-    color:#fff;
+    padding:5px;
+    background:#ffffff;
+    color:#000000;
     font-family:Arial, Helvetica, sans-serif;
 }
 
 .event{
-    margin-bottom:20px;
-    padding:20px;
-    border-radius:10px;
-    background:#1a1a1a;
+    margin-bottom:6px;
+    padding:8px;
+    border-radius:4px;
+    background:#f5f5f5;
 }
 
 .title{
-    font-size:36px;
+    font-size:16px;
     font-weight:bold;
 }
 
 .time{
-    font-size:26px;
-    color:#cccccc;
-    margin-top:8px;
+    font-size:12px;
+    color:#555555;
+    margin-top:2px;
 }
 
 .green{
-    border-left:12px solid #34A853;
+    border-left:8px solid #34A853;
 }
 
 .red{
-    border-left:12px solid #EA4335;
+    border-left:8px solid #EA4335;
 }
 
 .yellow{
-    border-left:12px solid #FBBC05;
+    border-left:8px solid #FBBC05;
 }
 
 .blue{
-    border-left:12px solid #4285F4;
+    border-left:8px solid #4285F4;
 }
 
 .default{
-    border-left:12px solid #999;
+    border-left:8px solid #999999;
 }
 
 </style>
@@ -78,6 +78,7 @@ function parseDate(value){
     const year = clean.substring(0,4);
     const month = parseInt(clean.substring(4,6)) - 1;
     const day = clean.substring(6,8);
+
     const hour = clean.substring(9,11);
     const minute = clean.substring(11,13);
 
@@ -133,7 +134,7 @@ async function loadEvents(){
 
                     <div class="time">
                         ${start.toLocaleDateString('de-AT')}
-                        &nbsp;
+                        |
                         ${start.toLocaleTimeString('de-AT',{
                             hour:'2-digit',
                             minute:'2-digit'
@@ -162,8 +163,6 @@ async function loadEvents(){
 }
 
 loadEvents();
-
-/* Aktualisierung alle 5 Minuten */
 
 setInterval(loadEvents,300000);
 
