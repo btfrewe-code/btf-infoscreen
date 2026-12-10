@@ -16,11 +16,11 @@ body{
 }
 
 .calendar-header{
-    background:#3f3f3f;
+    background:#203040;
     color:white;
-    font-size:16px;
+    font-size:18px;
     font-weight:bold;
-    padding:6px;
+    padding:8px;
     border-radius:6px;
     margin-bottom:4px;
     text-align:center;
@@ -29,53 +29,57 @@ body{
 #events{
     display:flex;
     flex-direction:column;
-    gap:3px;
+    gap:4px;
 }
 
 .event{
     display:flex;
+    height:72px;
     background:#e8e8e8;
     border-radius:5px;
     overflow:hidden;
-    min-height:48px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.15);
 }
 
 .colorbar{
-    width:7px;
+    width:8px;
     flex-shrink:0;
 }
 
 .content{
-    padding:4px 8px;
+    padding:6px 10px;
     width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
 }
 
 .title{
-    font-size:14px;
+    font-size:16px;
     font-weight:bold;
     color:#111;
-    line-height:1.0;
+    line-height:1.1;
 }
 
 .date{
-    font-size:10px;
+    font-size:12px;
     color:#444;
-    margin-top:1px;
+    margin-top:2px;
 }
 
-.location{
-    font-size:9px;
-    color:#222;
-    margin-top:1px;
-}
-
-.description{
-    font-size:9px;
+.info{
+    font-size:11px;
     color:#555;
-    margin-top:1px;
+    margin-top:2px;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
+}
+
+.loading{
+    color:white;
+    text-align:center;
+    padding:20px;
 }
 
 .error{
@@ -83,7 +87,7 @@ body{
     text-align:center;
     font-size:14px;
     background:#d62728;
-    padding:8px;
+    padding:10px;
     border-radius:5px;
 }
 
@@ -173,76 +177,85 @@ async function loadEvents(){
             const value = event.start.substring(0,8);
 
             const eventDate = new Date(
-                value.substring(0,4),
-                value.substring(4,6)-1,
-                value.substring(6,8)
+                Number(value.substring(0,4)),
+                Number(value.substring(4,6))-1,
+                Number(value.substring(6,8))
             );
 
-            return eventDate >= today;
+            return eventDate >= new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate()
+            );
 
         });
 
-        futureEvents.sort((a,b)=>{
-
-            return a.start.localeCompare(b.start);
-
-        });
+        futureEvents.sort((a,b)=>
+            a.start.localeCompare(b.start)
+        );
 
         eventsDiv.innerHTML = "";
 
-        futureEvents.slice(0,6).forEach(event=>{
+        futureEvents
+            .slice(0,5)
+            .forEach(event=>{
 
-            let description =
-                event.description || "";
+                let info = "";
 
-            if(description.length > 45){
+                if(event.location){
+                    info += "📍 " + event.location;
+                }
 
-                description =
-                    description.substring(0,45) + "...";
-            }
+                if(event.description){
 
-            eventsDiv.innerHTML += `
+                    let desc =
+                        event.description
+                            .replace(/\\n/g," ")
+                            .trim();
 
-            <div class="event">
-
-                <div
-                    class="colorbar"
-                    style="background:${getColor(event.title)}">
-                </div>
-
-                <div class="content">
-
-                    <div class="title">
-                        ${event.title}
-                    </div>
-
-                    <div class="date">
-                        ${formatDate(event.start)}
-                    </div>
-
-                    ${
-                        event.location
-                        ? `<div class="location">📍 ${event.location}</div>`
-                        : ""
+                    if(desc.length > 45){
+                        desc =
+                            desc.substring(0,45) + "...";
                     }
 
-                    ${
-                        description
-                        ? `<div class="description">${description}</div>`
-                        : ""
-                    }
+                    info +=
+                        (info ? " | " : "") + desc;
+                }
+
+                eventsDiv.innerHTML += `
+
+                <div class="event">
+
+                    <div
+                        class="colorbar"
+                        style="background:${getColor(event.title)}">
+                    </div>
+
+                    <div class="content">
+
+                        <div class="title">
+                            ${event.title}
+                        </div>
+
+                        <div class="date">
+                            ${formatDate(event.start)}
+                        </div>
+
+                        <div class="info">
+                            ${info}
+                        </div>
+
+                    </div>
 
                 </div>
-
-            </div>
-            `;
-        });
+                `;
+            });
 
     }catch(error){
 
         eventsDiv.innerHTML =
         `<div class="error">
-        Termine konnten nicht geladen werden.
+            Termine konnten nicht geladen werden.
         </div>`;
 
         console.error(error);
