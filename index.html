@@ -10,7 +10,7 @@
 
 body{
     margin:0;
-    padding:8px;
+    padding:4px;
     font-family:Arial, Helvetica, sans-serif;
     background:#4f4f4f;
 }
@@ -18,79 +18,73 @@ body{
 .calendar-header{
     background:#3f3f3f;
     color:white;
-    font-size:19px;
+    font-size:16px;
     font-weight:bold;
-    padding:8px;
-    border-radius:8px;
-    margin-bottom:6px;
+    padding:6px;
+    border-radius:6px;
+    margin-bottom:4px;
     text-align:center;
 }
 
 #events{
     display:flex;
     flex-direction:column;
-    gap:4px;
+    gap:3px;
 }
 
 .event{
     display:flex;
     background:#e8e8e8;
-    border-radius:6px;
+    border-radius:5px;
     overflow:hidden;
-    min-height:62px;
-    box-shadow:0 1px 2px rgba(0,0,0,0.15);
+    min-height:48px;
 }
 
 .colorbar{
-    width:8px;
+    width:7px;
     flex-shrink:0;
 }
 
 .content{
-    padding:6px 10px;
+    padding:4px 8px;
     width:100%;
 }
 
 .title{
-    font-size:16px;
+    font-size:14px;
     font-weight:bold;
     color:#111;
-    line-height:1.1;
+    line-height:1.0;
 }
 
 .date{
-    margin-top:2px;
-    font-size:12px;
+    font-size:10px;
     color:#444;
+    margin-top:1px;
 }
 
 .location{
-    margin-top:2px;
-    font-size:11px;
+    font-size:9px;
     color:#222;
+    margin-top:1px;
 }
 
 .description{
-    margin-top:2px;
-    font-size:11px;
+    font-size:9px;
     color:#555;
-    line-height:1.2;
-}
-
-.loading{
-    color:white;
-    text-align:center;
-    font-size:16px;
-    margin-top:20px;
+    margin-top:1px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
 
 .error{
     color:white;
     text-align:center;
-    font-size:16px;
+    font-size:14px;
     background:#d62728;
-    padding:12px;
-    border-radius:6px;
+    padding:8px;
+    border-radius:5px;
 }
 
 </style>
@@ -103,36 +97,35 @@ body{
 </div>
 
 <div id="events">
-    <div class="loading">
-        Lade Termine...
-    </div>
+    Lade Termine...
 </div>
 
 <script>
 
-const apiUrl = "https://btfrewekalender.roland-podlisca.workers.dev/";
+const apiUrl =
+"https://btfrewekalender.roland-podlisca.workers.dev/";
 
 function getColor(title){
 
     const t = title.toLowerCase();
 
     if(t.includes("besprechung"))
-        return "#7CB342";   // Basilikum
+        return "#7CB342";
 
     if(t.includes("übung"))
-        return "#3949AB";   // Heidelbeere
+        return "#3949AB";
 
     if(t.includes("brandsicherheitswache"))
-        return "#E53935";   // Tomate
+        return "#E53935";
 
     if(t.includes("chargensitzung"))
-        return "#A5D6A7";   // Pistazie
+        return "#A5D6A7";
 
     if(t.includes("mitgliederversammlung"))
-        return "#FDD835";   // Banane
+        return "#FDD835";
 
     if(t.includes("schulung"))
-        return "#0047AB";   // Kobalt
+        return "#0047AB";
 
     return "#9E9E9E";
 }
@@ -141,4 +134,126 @@ function formatDate(dateString){
 
     try{
 
-        
+        const year = dateString.substring(0,4);
+        const month = dateString.substring(4,6);
+        const day = dateString.substring(6,8);
+
+        if(dateString.length >= 13){
+
+            const hour = dateString.substring(9,11);
+            const minute = dateString.substring(11,13);
+
+            return `${day}.${month}.${year} | ${hour}:${minute}`;
+        }
+
+        return `${day}.${month}.${year}`;
+
+    }catch{
+        return dateString;
+    }
+}
+
+async function loadEvents(){
+
+    const eventsDiv =
+        document.getElementById("events");
+
+    try{
+
+        const response =
+            await fetch(apiUrl);
+
+        const events =
+            await response.json();
+
+        const today = new Date();
+
+        const futureEvents = events.filter(event=>{
+
+            const value = event.start.substring(0,8);
+
+            const eventDate = new Date(
+                value.substring(0,4),
+                value.substring(4,6)-1,
+                value.substring(6,8)
+            );
+
+            return eventDate >= today;
+
+        });
+
+        futureEvents.sort((a,b)=>{
+
+            return a.start.localeCompare(b.start);
+
+        });
+
+        eventsDiv.innerHTML = "";
+
+        futureEvents.slice(0,6).forEach(event=>{
+
+            let description =
+                event.description || "";
+
+            if(description.length > 45){
+
+                description =
+                    description.substring(0,45) + "...";
+            }
+
+            eventsDiv.innerHTML += `
+
+            <div class="event">
+
+                <div
+                    class="colorbar"
+                    style="background:${getColor(event.title)}">
+                </div>
+
+                <div class="content">
+
+                    <div class="title">
+                        ${event.title}
+                    </div>
+
+                    <div class="date">
+                        ${formatDate(event.start)}
+                    </div>
+
+                    ${
+                        event.location
+                        ? `<div class="location">📍 ${event.location}</div>`
+                        : ""
+                    }
+
+                    ${
+                        description
+                        ? `<div class="description">${description}</div>`
+                        : ""
+                    }
+
+                </div>
+
+            </div>
+            `;
+        });
+
+    }catch(error){
+
+        eventsDiv.innerHTML =
+        `<div class="error">
+        Termine konnten nicht geladen werden.
+        </div>`;
+
+        console.error(error);
+    }
+}
+
+loadEvents();
+
+setInterval(loadEvents,300000);
+
+</script>
+
+</body>
+</html>
