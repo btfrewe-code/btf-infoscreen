@@ -13,6 +13,7 @@ body{
     padding:4px;
     font-family:Arial, Helvetica, sans-serif;
     background:#4f4f4f;
+    overflow:hidden;
 }
 
 .calendar-header{
@@ -34,7 +35,7 @@ body{
 
 .event{
     display:flex;
-    height:72px;
+    height:58px;
     background:#e8e8e8;
     border-radius:5px;
     overflow:hidden;
@@ -47,7 +48,7 @@ body{
 }
 
 .content{
-    padding:6px 10px;
+    padding:4px 8px;
     width:100%;
     display:flex;
     flex-direction:column;
@@ -55,25 +56,28 @@ body{
 }
 
 .title{
-    font-size:16px;
+    font-size:17px;
     font-weight:bold;
     color:#111;
-    line-height:1.1;
+    line-height:1.0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
 
 .date{
-    font-size:12px;
+    font-size:13px;
     color:#444;
-    margin-top:2px;
+    margin-top:1px;
 }
 
 .info{
     font-size:11px;
     color:#555;
-    margin-top:2px;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
+    margin-top:1px;
 }
 
 .loading{
@@ -92,7 +96,6 @@ body{
 }
 
 </style>
-
 </head>
 <body>
 
@@ -213,9 +216,9 @@ async function loadEvents(){
                             .replace(/\\n/g," ")
                             .trim();
 
-                    if(desc.length > 45){
+                    if(desc.length > 60){
                         desc =
-                            desc.substring(0,45) + "...";
+                            desc.substring(0,60) + "...";
                     }
 
                     info +=
